@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Kwarta Budget Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-top">
+      <div class="logo">
+        <span class="logo-icon">💰</span>
+        <h2>Smart Kwarta by KRST</h2>
+      </div>
+
+      <nav aria-label="Main navigation">
+        <button class="nav-btn active" data-section="dashboard" aria-current="page">
+          <span class="nav-icon">📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-section="transactions">
+          <span class="nav-icon">💸</span> Transactions
+        </button>
+        <button class="nav-btn" data-section="budgets">
+          <span class="nav-icon">🎯</span> Budgets
+        </button>
+        <button class="nav-btn" data-section="savings">
+          <span class="nav-icon">🏦</span> Savings Goals
+        </button>
+        <button class="nav-btn" data-section="reports">
+          <span class="nav-icon">📈</span> Reports
+        </button>
+        <button class="nav-btn" data-section="guide">
+          <span class="nav-icon">🧭</span> Guide
+        </button>
+        <button class="nav-btn" data-section="settings">
+          <span class="nav-icon">⚙️</span> Profile Settings
+        </button>
+      </nav>
+    </div>
+
+    <div class="user-profile">
+      <div class="avatar" aria-hidden="true">👤</div>
+      <div class="user-info">
+        <strong id="userName">User</strong>
+        <p id="userEmail">user@email.com</p>
+      </div>
+      <button class="logout-btn" onclick="logout()" aria-label="Log out">
+        Logout
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <!-- Mobile menu toggle -->
+        <button
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Toggle sidebar"
+          aria-expanded="false"
+          aria-controls="sidebar"
+          onclick="toggleSidebar()">
+          ☰
+        </button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Manage your finances smarter</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="current-month" id="currentMonth"></span>
+        <span id="syncStatus" class="sync-status" title="Sync status"></span>
+        <button id="addTransactionBtn" class="primary-btn" onclick="openTransactionModal()">
+          + Add Transaction
+        </button>
+      </div>
+
+      
+    </header>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section id="dashboard-section" class="page-section" aria-label="Dashboard overview">
+
+      <!-- Summary Cards -->
+      <div class="card-grid" role="list">
+
+        <div class="summary-card income" role="listitem">
+          <div class="card-label">
+            <span aria-hidden="true">💰</span> Income
+          </div>
+          <h2 id="totalIncome" aria-live="polite">₱0.00</h2>
+          <small>This month</small>
+        </div>
+
+        <div class="summary-card expense" role="listitem">
+          <div class="card-label">
+            <span aria-hidden="true">💸</span> Expenses
+          </div>
+          <h2 id="totalExpenses" aria-live="polite">₱0.00</h2>
+          <small>This month</small>
+        </div>
+
+        <div class="summary-card savings" role="listitem">
+          <div class="card-label">
+            <span aria-hidden="true">🏦</span> Savings
+          </div>
+          <h2 id="totalSavings" aria-live="polite">₱0.00</h2>
+          <small>This month</small>
+        </div>
+
+        <div class="summary-card balance" role="listitem">
+          <div class="card-label">
+            <span aria-hidden="true">💵</span> Balance
+          </div>
+          <h2 id="remainingBalance" aria-live="polite">₱0.00</h2>
+          <small>Available funds</small>
+        </div>
+
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+
+          <!-- Budget Status -->
+          <div class="panel">
+            <div class="section-header">
+              <h3>Monthly Budget</h3>
+              <button class="text-btn" onclick="openBudgetModal()">Set budget</button>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetProgressBar">
+              <div id="budgetMeter" class="progress-fill"></div>
+            </div>
+            <p id="budgetStatus" class="budget-status">₱0 of ₱0 used</p>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="panel">
+            <div class="section-header">
+              <h3>Recent transactions</h3>
+              <button class="text-btn" onclick="showSection('transactions')">View all</button>
+            </div>
+            <div id="recentTransactions">
+              <div class="empty-state">
+                <span aria-hidden="true">📭</span>
+                <p>No transactions yet.<br>Add one to get started.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+
+          <!-- Financial Health -->
+          <div class="panel">
+            <h3>Financial health</h3>
+            <ul class="stats-list" aria-label="Financial health metrics">
+              <li>
+                <span>Net income</span>
+                <strong id="netIncome" aria-live="polite">₱0.00</strong>
+              </li>
+              <li>
+                <span>Savings rate</span>
+                <strong id="savingsRate" aria-live="polite">0%</strong>
+              </li>
+              <li>
+                <span>Expense ratio</span>
+                <strong id="expenseRatio" aria-live="polite">0%</strong>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Savings Goals -->
+          <div class="panel">
+            <div class="section-header">
+              <h3>Savings goals</h3>
+              <button class="primary-btn" onclick="addSavingsGoal()">Add</button>
+            </div>
+            <div id="savingsGoals" class="goals-grid">
+              <div class="empty-state">
+                <span aria-hidden="true">🎯</span>
+                <p>No goals yet.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===== TRANSACTIONS SECTION ===== -->
+    <section id="transactions-section" class="page-section hidden" aria-label="All transactions">
+
+      <div class="panel">
+
+        <div class="section-header">
+          <h2>Transactions</h2>
+          <div class="filter-row">
+            <select id="filterType" onchange="filterTransactions()" aria-label="Filter by type">
+              <option value="all">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="savings">Savings</option>
+            </select>
+            <select id="filterCategory" onchange="filterTransactions()" aria-label="Filter by category">
+              <option value="all">All categories</option>
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Bills">Bills</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Salary">Salary</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper" role="region" aria-label="Transactions table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Category</th>
+                <th scope="col">Description</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Date</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="recordsTable">
+              <tr>
+                <td colspan="6" class="empty-table-row">
+                  <div class="empty-state">
+                    <span aria-hidden="true">📭</span>
+                    <p>No transactions yet.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===== BUDGETS SECTION ===== -->
+    <section id="budgets-section" class="page-section hidden" aria-label="Budget management">
+      <div class="panel">
+        <div class="section-header">
+          <h2>Budgets</h2>
+          <button class="primary-btn" onclick="openBudgetModal()">Set budget</button>
+        </div>
+        <div id="budgetsList" class="budgets-list">
+          <div class="empty-state">
+            <span aria-hidden="true">🎯</span>
+            <p>No budgets set yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SAVINGS SECTION ===== -->
+    <section id="savings-section" class="page-section hidden" aria-label="Savings goals">
+      <div class="panel">
+        <div class="section-header">
+          <h2>Savings goals</h2>
+          <button class="primary-btn" onclick="addSavingsGoal()">Add goal</button>
+        </div>
+        <div id="savingsGoalsList" class="goals-grid">
+          <div class="empty-state">
+            <span aria-hidden="true">🏦</span>
+            <p>No savings goals yet.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== REPORTS SECTION ===== -->
+    <section id="reports-section" class="page-section hidden" aria-label="Financial reports">
+      <div class="chart-grid">
+
+        <div class="panel">
+          <h3>Expenses by category</h3>
+          <canvas id="categoryChart" aria-label="Pie chart of expenses by category"></canvas>
+        </div>
+
+        <div class="panel">
+          <h3>Weekly spending</h3>
+          <canvas id="weeklyChart" aria-label="Bar chart of weekly spending"></canvas>
+        </div>
+
+        <div class="panel">
+          <h3>Savings growth</h3>
+          <canvas id="savingsChart" aria-label="Line chart of savings over time"></canvas>
+        </div>
+
+        <div class="panel">
+          <h3>Income vs expenses</h3>
+          <canvas id="trendChart" aria-label="Comparison of income and expenses"></canvas>
+        </div>
+
+      </div>
+      <div class="panel export-panel">
+        <div class="section-header">
+          <h3>Export transactions</h3>
+        </div>
+        <div class="export-actions">
+          <button class="secondary-btn" onclick="exportTransactions('csv')">Download CSV</button>
+          <button class="secondary-btn" onclick="exportTransactions('xlsx')">Download XLS</button>
+          <button class="secondary-btn" onclick="exportTransactions('pdf')">Download PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GUIDE SECTION ===== -->
+    <section id="guide-section" class="page-section hidden" aria-label="User guide">
+      <div class="panel guide-panel">
+        <h2>Smart Kwarta Guide</h2>
+        <p>Welcome to your personal finance companion. This guide walks you through the main features and shows you where to start.</p>
+
+        <div class="guide-highlights">
+          <div class="guide-card">
+            <h3>1. Add transactions</h3>
+            <p>Use the <strong>+ Add Transaction</strong> button in the top right to record income, expenses, or savings deposits.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Set budgets</h3>
+            <p>Open the <strong>Budgets</strong> tab to create budgets by category and track spending progress.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Manage goals</h3>
+            <p>The <strong>Savings Goals</strong> tab helps you add, edit, delete, and deposit directly into goal progress cards.</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Export reports</h3>
+            <p>Go to the <strong>Reports</strong> tab to download your transactions as CSV, XLS, or PDF.</p>
+          </div>
+        </div>
+
+        <div class="guide-actions">
+          <button class="primary-btn" onclick="openTutorialModal()">Start interactive tutorial</button>
+          <button class="secondary-btn" onclick="showSection('dashboard')">Back to dashboard</button>
+        </div>
+
+        <div class="help-panel">
+          <h3>How to use Smart Kwarta</h3>
+          <ol>
+            <li>Click <strong>Start interactive tutorial</strong> to step through the app highlights.</li>
+            <li>Use <strong>Budgets</strong> to build spending targets and track usage.</li>
+            <li>Use <strong>Savings Goals</strong> to add goal cards and deposit directly into them.</li>
+            <li>Visit <strong>Reports</strong> to export your transaction history.</li>
+          </ol>
+
+          <h3>Frequently asked questions</h3>
+          <div class="faq-list">
+            <details>
+              <summary>How do I add a transaction?</summary>
+              <p>Click the green <strong>+ Add Transaction</strong> button. Choose the type, enter amount, category, and optionally select a savings goal for deposits.</p>
+            </details>
+            <details>
+              <summary>How do I edit or remove a savings goal?</summary>
+              <p>Go to the <strong>Savings Goals</strong> section, then use the <strong>Edit</strong> or <strong>Delete</strong> buttons on the goal card.</p>
+            </details>
+            <details>
+              <summary>How do I track spending against budgets?</summary>
+              <p>Create budgets in the <strong>Budgets</strong> tab. The dashboard and budget cards show how much you have spent against each budget.</p>
+            </details>
+            <details>
+              <summary>Can I export my data?</summary>
+              <p>Yes, use the <strong>Reports</strong> tab to download your transactions as CSV, XLS, or PDF.</p>
+            </details>
+            <details>
+              <summary>What if I want to change my profile info?</summary>
+              <p>Update your name and email in <strong>Profile Settings</strong> and click <strong>Save settings</strong>.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS SECTION ===== -->
+    <section id="settings-section" class="page-section hidden" aria-label="Profile settings">
+      <div class="panel settings-panel">
+        <h2>Profile Settings</h2>
+
+        <!-- Profile settings only: user information, preferences, and activity log -->
+
+        <div class="settings-group">
+          <h3>Profile</h3>
+          <label for="settingName">Display name</label>
+          <input type="text" id="settingName" placeholder="Your name" />
+          <label for="settingEmail">Email</label>
+          <input type="email" id="settingEmail" placeholder="you@example.com" />
+        </div>
+
+        <div class="settings-group">
+          <h3>Preferences</h3>
+          <label for="settingCurrency">Currency</label>
+          <select id="settingCurrency">
+            <option value="PHP" selected>Philippine Peso (₱)</option>
+            <option value="USD">US Dollar ($)</option>
+            <option value="EUR">Euro (€)</option>
+          </select>
+          <label for="settingMonth">Budget period starts on</label>
+          <select id="settingMonth">
+            <option value="1">1st of the month</option>
+            <option value="15">15th of the month</option>
+            <option value="25">25th of the month</option>
+          </select>
+        </div>
+
+        <div class="activity-log-panel settings-log-panel">
+          <div class="activity-log-header">
+            <span>Recent activity</span>
+            <small id="activityCount">0 entries</small>
+          </div>
+          <ul id="activityLog" class="activity-log-list">
+            <li class="log-empty">No activity yet.</li>
+          </ul>
+        </div>
+
+        <button class="primary-btn" onclick="saveSettings()">Save settings</button>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Floating action button (mobile) -->
+<button
+  class="fab"
+  onclick="openTransactionModal()"
+  aria-label="Add a transaction">
+  +
+</button>
+
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== TRANSACTION MODAL ===== -->
+<div
+  id="transactionModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h2 id="modalTitle">Add transaction</h2>
+      <button
+        class="modal-close"
+        onclick="closeTransactionModal()"
+        aria-label="Close modal">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label for="transactionType">Type</label>
+        <select id="transactionType" onchange="updateCategoryOptions()">
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+          <option value="savings">Savings</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="transactionAmount">Amount (₱)</label>
+        <input
+          type="number"
+          id="transactionAmount"
+          placeholder="0.00"
+          min="0"
+          step="0.01"
+          required />
+      </div>
+
+      <div class="form-group">
+        <label for="transactionDescription">Description</label>
+        <input
+          type="text"
+          id="transactionDescription"
+          placeholder="e.g. Jollibee lunch, Meralco bill…"
+          maxlength="100" />
+      </div>
+
+      <div class="form-group">
+        <label for="transactionCategory">Category</label>
+        <select id="transactionCategory">
+          <!-- Populated dynamically based on type -->
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Bills">Bills</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Health">Health</option>
+          <option value="Education">Education</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group hidden" id="goalSelectGroup">
+        <label for="transactionGoal">Savings goal</label>
+        <select id="transactionGoal">
+          <option value="">Select a goal</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="transactionDate">Date</label>
+        <input
+          type="date"
+          id="transactionDate"
+          required />
+      </div>
+
+      <div id="formError" class="form-error hidden" role="alert"></div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn" onclick="closeTransactionModal()">Cancel</button>
+        <button class="primary-btn" onclick="addTransaction()">Save transaction</button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===== BUDGET MODAL ===== -->
+<div
+  id="budgetModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="budgetModalTitle">
+
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h2 id="budgetModalTitle">Set monthly budget</h2>
+      <button
+        class="modal-close"
+        onclick="closeBudgetModal()"
+        aria-label="Close modal">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="budgetName">Budget name</label>
+        <input
+          type="text"
+          id="budgetName"
+          placeholder="e.g. Groceries, Rent, Travel"
+          maxlength="50" />
+      </div>
+      <div class="form-group">
+        <label for="budgetCategory">Category</label>
+        <select id="budgetCategory">
+          <option value="All">All categories</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Bills">Bills</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Health">Health</option>
+          <option value="Education">Education</option>
+          <option value="Salary">Salary</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="budgetAmount">Budget limit (₱)</label>
+        <input
+          type="number"
+          id="budgetAmount"
+          placeholder="e.g. 15000"
+          min="0"
+          step="0.01" />
+      </div>
+      <input type="hidden" id="budgetId" />
+      <div class="modal-actions">
+        <button class="secondary-btn" onclick="closeBudgetModal()">Cancel</button>
+        <button class="primary-btn" onclick="saveBudget()">Save budget</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===== TUTORIAL MODAL ===== -->
+<div
+  id="tutorialModal"
+  class="modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tutorialModalTitle">
+  <div class="modal-content tutorial-content">
+    <div class="modal-header">
+      <h2 id="tutorialModalTitle">Interactive walkthrough</h2>
+      <button class="modal-close" onclick="closeTutorialModal()" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body" id="tutorialBody">
+      <p id="tutorialStepText"></p>
+    </div>
+    <div class="modal-actions tutorial-actions">
+      <button class="secondary-btn" onclick="closeTutorialModal()">Cancel</button>
+      <button class="primary-btn" id="tutorialNextBtn" onclick="nextTutorialStep()">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modalBackdrop" onclick="closeAllModals()"></div>
+
+<div id="goalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="goalModalTitle">Savings goal</h2>
+      <button class="modal-close" onclick="closeGoalModal()" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="goalName">Goal name</label>
+        <input id="goalName" type="text" placeholder="e.g. Emergency Fund" />
+      </div>
+      <div class="form-group">
+        <label for="goalTarget">Target amount (₱)</label>
+        <div class="input-prefix">
+          <span class="prefix">₱</span>
+          <input id="goalTarget" type="number" min="0" step="0.01" placeholder="e.g. 10000" />
+        </div>
+        <div id="goalSavedInfo" class="goal-saved-info" aria-live="polite" style="font-size:13px;color:#64748b;margin-top:8px"></div>
+      </div>
+        <div id="saveDebug" style="font-size:13px;color:#1f2937;margin:12px 18px;display:none"></div>
+      <input type="hidden" id="goalId" />
+    </div>
+    <div class="modal-actions">
+      <button class="secondary-btn" onclick="closeGoalModal()">Cancel</button>
+      <button class="primary-btn" onclick="saveGoalModal()">Save goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supabase client (optional). Add supabase-config.js with your URL and anon key. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
